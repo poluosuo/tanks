@@ -626,10 +626,43 @@
     startStage(1);
   });
 
-  // ========== 移动端 / 触摸操作 ==========
+  // ========== 移动端 / 触摸操作 + 动态画面尺寸 ==========
   (function setupMobile() {
-    const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-      || window.matchMedia("(pointer: coarse)").matches;
+    const isTouch = window.matchMedia("(pointer: coarse)").matches;
+    const isMobileUA = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+    const isMobile = isTouch || isMobileUA;
+
+    // ---- 动态设置游戏画面正方形尺寸（优先使用 innerHeight，避开 100vh 的坑） ----
+    function setGameSize() {
+      const canvas = document.getElementById("game");
+      const hud = document.querySelector(".hud");
+      if (!canvas) return;
+
+      // HUD 高度估算：如果存在就读实际高度，否则估算 36px
+      const hudH = hud ? hud.getBoundingClientRect().height : 36;
+      const availableH = Math.max(window.innerHeight - hudH - 12, 200);
+      const availableW = window.innerWidth - 12;
+
+      // 取可用宽高中的较小值，确保正方形完整可见
+      let size = Math.floor(Math.min(availableW, availableH));
+      // 上限：不要超过 728（和原始 canvas 尺寸一致）
+      if (size > 728) size = 728;
+
+      // 设置到 CSS 变量，canvas 的 width/height 使用它
+      const root = document.documentElement;
+      root.style.setProperty("--game-size", size + "px");
+      root.style.setProperty("--game-size-w", size + "px");
+    }
+
+    // 先设置一次；如果是移动端再监听尺寸变化
+    setGameSize();
+    window.addEventListener("resize", setGameSize);
+    window.addEventListener("orientationchange", () => {
+      // 方向切换后给浏览器一点时间再算
+      setTimeout(setGameSize, 150);
+      setTimeout(setGameSize, 450);
+    });
+    window.addEventListener("load", setGameSize);
 
     if (!isMobile) return;
 
@@ -655,7 +688,6 @@
       }
     };
 
-    // 为触摸按钮绑定事件：按住=持续按下，松开=停止
     const bindHold = (btn) => {
       if (!btn) return;
       const key = btn.getAttribute("data-key");
@@ -687,65 +719,50 @@
       canvas.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
     }
 
-    // 尝试强制横屏
+    // ---- 横屏提示与强制横屏 ----
     const rotateHint = document.getElementById("rotate-hint");
-    const tryLandscape = () => {
-      // iOS Safari 需要用户手势触发
-      const root = document.documentElement;
-      if (screen.orientation && screen.orientation.lock) {
-        // 全屏后才能锁定方向
-        const req = root.requestFullscreen || root.webkitRequestFullscreen;
-        if (req) {
-          req.call(root).then(() => {
-            try {
-              screen.orientation.lock("landscape").catch(() => {});
-            } catch (e) { /* noop */ }
-          }).catch(() => {});
-        }
-      }
-      if (rotateHint && window.innerHeight > window.innerWidth) {
-        // 仍处于竖屏时，显示提示
-        rotateHint.style.display = "flex";
-      } else if (rotateHint) {
-        rotateHint.style.display = "none";
-      }
-    };
-
     const btnFs = document.getElementById("btn-fullscreen");
-    if (btnFs) {
-      btnFs.addEventListener("click", tryLandscape);
-    }
 
-    const checkOrientation = () => {
+    const showRotateHint = () => {
       if (!rotateHint) return;
+      // 只要是竖屏 (h > w) 就提示
       if (window.innerHeight > window.innerWidth) {
-        // 竖屏时显示提示
-        if (isMobileFirstVisit()) rotateHint.style.display = "flex";
+        rotateHint.style.display = "flex";
       } else {
         rotateHint.style.display = "none";
       }
     };
 
-    // 简单判断是否首次访问（避免每次刷新都一直弹）
-    let _firstShown = false;
-    function isMobileFirstVisit() {
-      if (_firstShown) return false;
-      _firstShown = true;
-      return true;
-    }
-
-    checkOrientation();
-    window.addEventListener("resize", checkOrientation);
-    window.addEventListener("orientationchange", checkOrientation);
-
-    // 尝试在用户首次交互后主动请求横屏
-    const autoRotate = () => {
-      tryLandscape();
-      window.removeEventListener("pointerdown", autoRotate);
-      window.removeEventListener("touchstart", autoRotate);
+    const tryLandscape = () => {
+      const root = document.documentElement;
+      const reqFS = root.requestFullscreen || root.webkitRequestFullscreen;
+      if (reqFS) {
+        reqFS.call(root).then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            try { screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
+          }
+        }).catch(() => {});
+      }
+      showRotateHint();
     };
-    window.addEventListener("pointerdown", autoRotate, { once: true });
-    window.addEventListener("touchstart", autoRotate, { once: true });
+
+    if (btnFs) btnFs.addEventListener("click", tryLandscape);
+
+    // 首次进入 + 方向变化时检查是否需要显示竖屏提示
+    showRotateHint();
+    window.addEventListener("resize", showRotateHint);
+    window.addEventListener("orientationchange", () => {
+      setTimeout(showRotateHint, 150);
+    });
+
+    // 用户首次点击屏幕时尝试申请横屏（iOS 需要用户手势）
+    const onFirstTap = () => {
+      tryLandscape();
+      window.removeEventListener("pointerdown", onFirstTap);
+      window.removeEventListener("touchstart", onFirstTap);
+    };
+    window.addEventListener("pointerdown", onFirstTap);
+    window.addEventListener("touchstart", onFirstTap);
   })();
 
   // ========== 启动 ==========
