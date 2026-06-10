@@ -626,6 +626,128 @@
     startStage(1);
   });
 
+  // ========== 移动端 / 触摸操作 ==========
+  (function setupMobile() {
+    const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+      || window.matchMedia("(pointer: coarse)").matches;
+
+    if (!isMobile) return;
+
+    const touchEl = document.getElementById("touch-controls");
+    if (touchEl) touchEl.setAttribute("aria-hidden", "false");
+
+    const setKey = (key, down) => {
+      if (!key) return;
+      if (key === "arrowup") {
+        keys["w"] = down;
+        keys["arrowup"] = down;
+      } else if (key === "arrowdown") {
+        keys["s"] = down;
+        keys["arrowdown"] = down;
+      } else if (key === "arrowleft") {
+        keys["a"] = down;
+        keys["arrowleft"] = down;
+      } else if (key === "arrowright") {
+        keys["d"] = down;
+        keys["arrowright"] = down;
+      } else if (key === "enter") {
+        keys["enter"] = down;
+      }
+    };
+
+    // 为触摸按钮绑定事件：按住=持续按下，松开=停止
+    const bindHold = (btn) => {
+      if (!btn) return;
+      const key = btn.getAttribute("data-key");
+      const on = (ev) => {
+        ev.preventDefault();
+        setKey(key, true);
+        btn.classList.add("active");
+      };
+      const off = (ev) => {
+        ev.preventDefault();
+        setKey(key, false);
+        btn.classList.remove("active");
+      };
+      btn.addEventListener("touchstart", on, { passive: false });
+      btn.addEventListener("touchend", off, { passive: false });
+      btn.addEventListener("touchcancel", off, { passive: false });
+      btn.addEventListener("mousedown", on);
+      btn.addEventListener("mouseup", off);
+      btn.addEventListener("mouseleave", off);
+    };
+
+    document.querySelectorAll(".dbtn").forEach(bindHold);
+    bindHold(document.getElementById("btn-fire"));
+
+    // 阻止触摸画布时页面滚动
+    const canvas = document.getElementById("game");
+    if (canvas) {
+      canvas.addEventListener("touchstart", (e) => e.preventDefault(), { passive: false });
+      canvas.addEventListener("touchmove", (e) => e.preventDefault(), { passive: false });
+    }
+
+    // 尝试强制横屏
+    const rotateHint = document.getElementById("rotate-hint");
+    const tryLandscape = () => {
+      // iOS Safari 需要用户手势触发
+      const root = document.documentElement;
+      if (screen.orientation && screen.orientation.lock) {
+        // 全屏后才能锁定方向
+        const req = root.requestFullscreen || root.webkitRequestFullscreen;
+        if (req) {
+          req.call(root).then(() => {
+            try {
+              screen.orientation.lock("landscape").catch(() => {});
+            } catch (e) { /* noop */ }
+          }).catch(() => {});
+        }
+      }
+      if (rotateHint && window.innerHeight > window.innerWidth) {
+        // 仍处于竖屏时，显示提示
+        rotateHint.style.display = "flex";
+      } else if (rotateHint) {
+        rotateHint.style.display = "none";
+      }
+    };
+
+    const btnFs = document.getElementById("btn-fullscreen");
+    if (btnFs) {
+      btnFs.addEventListener("click", tryLandscape);
+    }
+
+    const checkOrientation = () => {
+      if (!rotateHint) return;
+      if (window.innerHeight > window.innerWidth) {
+        // 竖屏时显示提示
+        if (isMobileFirstVisit()) rotateHint.style.display = "flex";
+      } else {
+        rotateHint.style.display = "none";
+      }
+    };
+
+    // 简单判断是否首次访问（避免每次刷新都一直弹）
+    let _firstShown = false;
+    function isMobileFirstVisit() {
+      if (_firstShown) return false;
+      _firstShown = true;
+      return true;
+    }
+
+    checkOrientation();
+    window.addEventListener("resize", checkOrientation);
+    window.addEventListener("orientationchange", checkOrientation);
+
+    // 尝试在用户首次交互后主动请求横屏
+    const autoRotate = () => {
+      tryLandscape();
+      window.removeEventListener("pointerdown", autoRotate);
+      window.removeEventListener("touchstart", autoRotate);
+    };
+    window.addEventListener("pointerdown", autoRotate, { once: true });
+    window.addEventListener("touchstart", autoRotate, { once: true });
+  })();
+
   // ========== 启动 ==========
   // URL 参数支持：?players=1 (单人模式)
   startStage(1);

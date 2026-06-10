@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
 <title>TANKS - 作战</title>
 <link rel="stylesheet" href="game.css" />
 </head>
@@ -30,6 +32,28 @@
             <button id="btn-retry">重新开始</button>
             <a href="index.html" id="btn-back">返回主菜单</a>
           </div>
+        </div>
+      </div>
+
+      <!-- 移动端控件：左下方向键 + 右下开火 -->
+      <div class="touch-controls" id="touch-controls" aria-hidden="true">
+        <div class="dpad" role="group" aria-label="方向控制">
+          <button class="dbtn up" data-key="arrowup" aria-label="上">▲</button>
+          <div class="dpad-mid">
+            <button class="dbtn left" data-key="arrowleft" aria-label="左">◀</button>
+            <button class="dbtn right" data-key="arrowright" aria-label="右">▶</button>
+          </div>
+          <button class="dbtn down" data-key="arrowdown" aria-label="下">▼</button>
+        </div>
+        <button class="fire" id="btn-fire" data-key="enter" aria-label="开火">开火</button>
+      </div>
+
+      <!-- 竖屏提示：要求横屏 -->
+      <div class="rotate-hint" id="rotate-hint">
+        <div class="rotate-box">
+          <div class="rotate-icon">📱</div>
+          <p>请将手机横屏以获得最佳体验</p>
+          <button id="btn-fullscreen">进入横屏</button>
         </div>
       </div>
     </div>
