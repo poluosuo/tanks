@@ -162,13 +162,13 @@ kbd {
   display: none;
 }
 
-/* 检测到触摸设备：显示触摸控件 */
+/* ==================== 触摸设备（手机/平板） ==================== */
 @media (pointer: coarse) {
   .touch-controls {
     display: flex;
     position: absolute;
     inset: 0;
-    pointer-events: none; /* 容器不拦截，子按钮单独开启 */
+    pointer-events: none;
     justify-content: space-between;
     align-items: flex-end;
     padding: 18px 22px 22px;
@@ -244,6 +244,60 @@ kbd {
   .fire.active {
     transform: translateY(3px) scale(0.94);
     box-shadow: 0 2px 10px -2px rgba(0,0,0,0.5), inset 0 2px 6px rgba(0,0,0,0.35);
+  }
+
+  /* --- 横屏布局：画面居中缩放到可用高度，左右留空放操作按钮 */
+  @media (orientation: landscape) {
+    html, body {
+      height: 100%;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .game-page {
+      height: 100vh;
+      min-height: 100vh;
+      padding: 4px 12px 8px;
+      gap: 6px;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .hud {
+      width: calc(100vh - 64px);  /* 与画面正方形同宽，居中显示 */
+      max-width: 92vw;
+      padding: 4px 14px;
+    }
+    .canvas-wrap {
+      width: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* 用可用高度 - 顶部HUD - 底部tips留白 */
+      height: calc(100vh - 64px);
+    }
+    #game {
+      /* 关键：按视口高度适配，正方形1:1完整可见 */
+      width: auto;
+      height: 100%;
+      aspect-ratio: 1 / 1;
+      max-height: calc(100vh - 64px);
+      max-width: 100vh;
+    }
+    .tips {
+      display: none; /* 横屏时隐藏底部按键提示，节省空间 */
+    }
+    /* 触摸控件从 canvas 覆盖整个屏幕：画面居中，左右留空放操作按钮 */
+    .touch-controls {
+      position: fixed;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      padding: 0 4vw 6vh 4vw;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
   }
 
   /* 竖屏提示：在手机上且是竖屏时显示 */
@@ -330,6 +384,24 @@ kbd {
       width: 96px;
       height: 96px;
       font-size: 20px;
+    }
+  }
+
+  /* 横屏小尺寸按钮优化：按钮稍微放大一点方便按（针对横屏操作手感 */
+  @media (orientation: landscape) and (pointer: coarse) {
+    .dbtn {
+      width: 68px;
+      height: 68px;
+      font-size: 24px;
+    }
+    .dpad {
+      grid-template-columns: 68px;
+      grid-template-rows: 68px 68px 68px;
+    }
+    .fire {
+      width: 120px;
+      height: 120px;
+      font-size: 24px;
     }
   }
 }
