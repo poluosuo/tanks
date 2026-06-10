@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TANKS</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page">
+    <div class="bg-grid"></div>
+    <div class="content">
+      <header class="title-wrap">
+        <h1 class="title">TANKS</h1>
+        <p class="subtitle">装 甲 对  战</p>
+      </header>
+
+      <section class="tank-stage" aria-label="坦克展示">
+        <img
+          src="tank.png"
+          alt="主战坦克"
+          class="tank-img"
+        />
+        <div class="tank-shadow"></div>
+      </section>
+
+      <section class="select" aria-label="选择玩家数">
+        <p class="select-label">选择玩家数</p>
+        <div class="select-cards" role="radiogroup" aria-label="玩家数">
+          <button
+            class="card" role="radio" data-players="1" aria-checked="false">
+            <span class="card-icon">1</span>
+            <span class="card-text">单人模式</span>
+            <span class="card-sub">对抗 AI</span>
+          </button>
+          <button
+            class="card" role="radio" data-players="2" aria-checked="false">
+            <span class="card-icon">2</span>
+            <span class="card-text">双人对战</span>
+            <span class="card-sub">本地双人</span>
+          </button>
+        </div>
+
+        <button class="start-btn" disabled>开始游戏</button>
+        <p class="hint" id="status"></p>
+      </section>
+    </div>
+
+    <footer class="footer">© TANKS v0.1</footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
