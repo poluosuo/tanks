@@ -115,7 +115,7 @@
       }
     }
 
-    // 基地周围的砖墙保护：顶部一行 + 左右两侧
+    // 基地周围的保护墙：顶部一行 + 左右两侧（钢墙，不可被摧毁）
     const protection = [];
     for (let x = 10; x <= 15; x++) protection.push([x, 21]); // 顶盖
     protection.push([10, 22]); protection.push([15, 22]);
@@ -123,7 +123,7 @@
     protection.push([10, 24]); protection.push([15, 24]);
     protection.push([10, 25]); protection.push([15, 25]);
     for (const [x, y] of protection) {
-      if (m[y] && m[y][x] !== undefined) m[y][x] = T.BRICK;
+      if (m[y] && m[y][x] !== undefined) m[y][x] = T.STEEL;
     }
 
     return m;
