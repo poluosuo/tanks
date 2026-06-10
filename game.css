@@ -151,7 +151,7 @@ kbd {
 }
 
 /* =========================================================
-   移动端 / 触摸操作
+   移动端 / 触摸操作（用 JS 动态计算画面尺寸，避免 100vh 的坑）
    ========================================================= */
 
 /* 默认隐藏触摸控件（桌面端） */
@@ -164,15 +164,76 @@ kbd {
 
 /* ==================== 触摸设备（手机/平板） ==================== */
 @media (pointer: coarse) {
+  html, body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    overscroll-behavior: none;
+    /* 优先用 dvh，再用 100% / 100vh 兜底 */
+    min-height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  body {
+    height: 100%;
+  }
+
+  .game-page {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 4px 6px 6px;
+    gap: 4px;
+  }
+
+  .hud {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    width: var(--game-size-w, min(96vw, 728px));
+  }
+
+  .tips {
+    display: none; /* 移动端不显示键盘提示 */
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+
+  /* 核心：正方形画面 —— 宽高都等于 --game-size（由 JS 动态设置，单位 px）
+     没运行 JS 时的回退：取 min(96vw, 86vh) */
+  #game {
+    width: var(--game-size, min(96vw, 86vh));
+    height: var(--game-size, min(96vw, 86vh));
+    display: block;
+    background: #0e1210;
+    border: 2px solid rgba(245,230,200,0.22);
+    border-radius: 8px;
+    box-shadow: 0 20px 40px -10px rgba(0,0,0,0.7);
+    image-rendering: pixelated;
+  }
+
+  /* 触摸控件：固定到屏幕底部左右两侧 */
   .touch-controls {
     display: flex;
-    position: absolute;
-    inset: 0;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
     pointer-events: none;
     justify-content: space-between;
     align-items: flex-end;
-    padding: 18px 22px 22px;
-    z-index: 5;
+    padding: 0 5% 5% 5%;
+    z-index: 10;
   }
 
   .dpad {
@@ -196,7 +257,7 @@ kbd {
     width: 64px;
     height: 64px;
     border-radius: 50%;
-    border: 2px solid rgba(245, 230, 200, 0.35);
+    border: 2px solid rgba(245,230,200,0.35);
     background: linear-gradient(180deg, rgba(27,67,50,0.9) 0%, rgba(11,15,10,0.9) 100%);
     color: #f5e6c8;
     font-size: 22px;
@@ -207,6 +268,7 @@ kbd {
     justify-content: center;
     cursor: pointer;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     box-shadow: 0 6px 16px -4px rgba(0,0,0,0.6);
     transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
   }
@@ -220,21 +282,19 @@ kbd {
 
   .fire {
     pointer-events: auto;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    width: 120px;
-    height: 120px;
+    width: 112px;
+    height: 112px;
     border-radius: 50%;
     border: 2px solid rgba(245,230,200,0.45);
     background: radial-gradient(circle at 30% 30%, #e85a3a 0%, #a8331a 70%, #5a1a0b 100%);
     color: #f5e6c8;
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 900;
     letter-spacing: 0.25em;
     padding-left: 0.25em;
     cursor: pointer;
     touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
     box-shadow: 0 8px 24px -4px rgba(0,0,0,0.7), inset 0 -6px 12px rgba(0,0,0,0.35);
     font-family: inherit;
     transition: transform 0.08s ease, box-shadow 0.15s ease;
@@ -246,71 +306,16 @@ kbd {
     box-shadow: 0 2px 10px -2px rgba(0,0,0,0.5), inset 0 2px 6px rgba(0,0,0,0.35);
   }
 
-  /* --- 横屏布局：画面居中缩放到可用高度，左右留空放操作按钮 */
-  @media (orientation: landscape) {
-    html, body {
-      height: 100%;
-      min-height: 100vh;
-      overflow: hidden;
-    }
-    .game-page {
-      height: 100vh;
-      min-height: 100vh;
-      padding: 4px 12px 8px;
-      gap: 6px;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .hud {
-      width: calc(100vh - 64px);  /* 与画面正方形同宽，居中显示 */
-      max-width: 92vw;
-      padding: 4px 14px;
-    }
-    .canvas-wrap {
-      width: auto;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      /* 用可用高度 - 顶部HUD - 底部tips留白 */
-      height: calc(100vh - 64px);
-    }
-    #game {
-      /* 关键：按视口高度适配，正方形1:1完整可见 */
-      width: auto;
-      height: 100%;
-      aspect-ratio: 1 / 1;
-      max-height: calc(100vh - 64px);
-      max-width: 100vh;
-    }
-    .tips {
-      display: none; /* 横屏时隐藏底部按键提示，节省空间 */
-    }
-    /* 触摸控件从 canvas 覆盖整个屏幕：画面居中，左右留空放操作按钮 */
-    .touch-controls {
-      position: fixed;
-      left: 0;
-      right: 0;
-      top: 0;
-      bottom: 0;
-      padding: 0 4vw 6vh 4vw;
-      pointer-events: none;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-end;
-    }
-  }
-
   /* 竖屏提示：在手机上且是竖屏时显示 */
-  @media (orientation: portrait) and (max-width: 900px) {
+  @media (orientation: portrait) {
     .rotate-hint {
       display: flex;
-      position: absolute;
+      position: fixed;
       inset: 0;
       background: rgba(11, 15, 10, 0.96);
-      z-index: 20;
+      z-index: 30;
       align-items: center;
       justify-content: center;
-      border-radius: 8px;
     }
     .rotate-box {
       text-align: center;
@@ -342,66 +347,10 @@ kbd {
       cursor: pointer;
     }
   }
-
-  /* 手机端（窄屏）的整体布局调整 */
-  @media (max-width: 900px) {
-    .game-page {
-      padding: 8px 6px 10px;
-      gap: 8px;
-    }
-    .hud {
-      padding: 6px 10px;
-      width: min(98vw, 728px);
-    }
-    .hud .label {
-      font-size: 10px;
-      margin-right: 4px;
-    }
-    .hud span:not(.label) {
-      font-size: 16px;
-    }
-    .canvas-wrap {
-      width: min(98vw, 728px);
-    }
-    .tips {
-      font-size: 11px;
-      gap: 8px;
-    }
-  }
-
-  /* 在非常小的手机屏幕上，缩小触摸按钮 */
-  @media (max-width: 600px) {
-    .dbtn {
-      width: 56px;
-      height: 56px;
-      font-size: 18px;
-    }
-    .dpad {
-      grid-template-columns: 56px;
-      grid-template-rows: 56px 56px 56px;
-    }
-    .fire {
-      width: 96px;
-      height: 96px;
-      font-size: 20px;
-    }
-  }
-
-  /* 横屏小尺寸按钮优化：按钮稍微放大一点方便按（针对横屏操作手感 */
-  @media (orientation: landscape) and (pointer: coarse) {
-    .dbtn {
-      width: 68px;
-      height: 68px;
-      font-size: 24px;
-    }
-    .dpad {
-      grid-template-columns: 68px;
-      grid-template-rows: 68px 68px 68px;
-    }
-    .fire {
-      width: 120px;
-      height: 120px;
-      font-size: 24px;
+  /* 横屏时隐藏竖屏提示 */
+  @media (orientation: landscape) {
+    .rotate-hint {
+      display: none !important;
     }
   }
 }
