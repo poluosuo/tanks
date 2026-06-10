@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TANKS - 作战</title>
+<link rel="stylesheet" href="game.css" />
+</head>
+<body>
+  <main class="game-page">
+    <header class="hud">
+      <div class="hud-left">
+        <span class="label">关卡</span><span id="stage">1</span>
+      </div>
+      <div class="hud-mid">
+        <span class="label">剩余敌人</span><span id="enemies">0</span>
+      </div>
+      <div class="hud-right">
+        <span class="label">生命</span><span id="lives">3</span>
+      </div>
+    </header>
+
+    <div class="canvas-wrap">
+      <canvas id="game" width="728" height="728" aria-label="坦克大战画布"></canvas>
+      <div class="overlay hidden" id="overlay">
+        <div class="panel">
+          <h2 id="overlay-title">游戏结束</h2>
+          <p id="overlay-text">再接再厉！</p>
+          <div class="actions">
+            <button id="btn-retry">重新开始</button>
+            <a href="index.html" id="btn-back">返回主菜单</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="tips">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动</span>
+      <span><kbd>Enter</kbd> 开火</span>
+      <span><kbd>P</kbd> 暂停</span>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>

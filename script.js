@@ -40,12 +40,6 @@
 
   startBtn.addEventListener("click", () => {
     if (!selected) return;
-    statusEl.textContent = `准备进入 ${selected} 人模式…`;
-    startBtn.disabled = true;
-    // 预留：跳转到游戏页面。当前仅给出反馈。
-    window.setTimeout(() => {
-      statusEl.textContent = `✅ 已选择 ${selected} 人模式（游戏逻辑待实现）`;
-      startBtn.disabled = false;
-    }, 800);
+    window.location.href = "game.html?players=" + encodeURIComponent(selected);
   });
 })();
