@@ -518,12 +518,63 @@
     ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
   }
   function drawSteel(x, y) {
-    ctx.fillStyle = "#6b7280";
+    // 金色闪光钢墙：时间基的金属光泽闪烁
+    const time = performance.now() / 1000;
+    // 主色（金色基础）
+    const goldBase = "#c9a227";
+    const goldLight = "#f4d06f";
+    const goldDark = "#7d5a1a";
+    const goldHighlight = "#fff4c4";
+
+    ctx.fillStyle = goldDark;
     ctx.fillRect(x, y, TILE, TILE);
-    ctx.fillStyle = "#9ca3af";
-    ctx.fillRect(x + 2, y + 2, TILE - 6, TILE - 6);
-    ctx.fillStyle = "#4b5563";
-    ctx.fillRect(x + 5, y + 5, TILE - 12, TILE - 12);
+
+    // 金色主体
+    const grad = ctx.createLinearGradient(x, y, x + TILE, y + TILE);
+    grad.addColorStop(0, goldLight);
+    grad.addColorStop(0.5, goldBase);
+    grad.addColorStop(1, goldDark);
+    ctx.fillStyle = grad;
+    ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+
+    // 斜向条纹（增强金属质感）
+    ctx.fillStyle = "rgba(255, 244, 196, 0.35)";
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 3, y + 3, TILE - 6, TILE - 6);
+    ctx.clip();
+    for (let i = -TILE; i < TILE * 2; i += 6) {
+      ctx.fillRect(x + i, y, 2, TILE);
+    }
+    ctx.restore();
+
+    // 边框
+    ctx.strokeStyle = goldDark;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, TILE - 1, TILE - 1);
+
+    // 高光闪烁（正弦波，0~1 之间循环）
+    const shimmer = (Math.sin(time * 3 + (x + y) * 0.02) + 1) / 2;
+    const shimmerAlpha = 0.15 + shimmer * 0.55;
+    ctx.fillStyle = `rgba(255, 244, 196, ${shimmerAlpha.toFixed(3)})`;
+    // 用一条对角线带作为高光扫过的感觉
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + 2, y + 2, TILE - 4, TILE - 4);
+    ctx.clip();
+    const shimmerOffset = Math.sin(time * 2) * 8;
+    ctx.fillRect(x - 6 + shimmerOffset, y + 2, 4, TILE - 4);
+    ctx.fillRect(x + TILE - 2 + shimmerOffset, y + 2, 4, TILE - 4);
+    ctx.restore();
+
+    // 四角小铆钉（强化钢铁感）
+    ctx.fillStyle = goldHighlight;
+    ctx.beginPath();
+    ctx.arc(x + 4, y + 4, 2, 0, Math.PI * 2);
+    ctx.arc(x + TILE - 4, y + 4, 2, 0, Math.PI * 2);
+    ctx.arc(x + 4, y + TILE - 4, 2, 0, Math.PI * 2);
+    ctx.arc(x + TILE - 4, y + TILE - 4, 2, 0, Math.PI * 2);
+    ctx.fill();
   }
   function drawBase(x, y, alive) {
     // 基地为 4x4 瓦片区域，只在左上角那格触发整张图的绘制，避免重复 16 次
