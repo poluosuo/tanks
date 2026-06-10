@@ -632,37 +632,49 @@
     const isMobileUA = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const isMobile = isTouch || isMobileUA;
 
-    // ---- 动态设置游戏画面正方形尺寸（优先使用 innerHeight，避开 100vh 的坑） ----
+    // ---- 动态设置游戏画面正方形尺寸 ----
+    // 关键点：用 visualViewport.height 而不是 window.innerHeight，
+    // 因为后者在 iOS Safari / 鸿蒙浏览器里会包含底部地址栏那部分不可见区。
     function setGameSize() {
       const canvas = document.getElementById("game");
       const hud = document.querySelector(".hud");
       if (!canvas) return;
 
-      // HUD 高度估算：如果存在就读实际高度，否则估算 36px
+      // HUD 高度：若存在用实际高度，否则估 36px
       const hudH = hud ? hud.getBoundingClientRect().height : 36;
-      const availableH = Math.max(window.innerHeight - hudH - 12, 200);
-      const availableW = window.innerWidth - 12;
 
-      // 取可用宽高中的较小值，确保正方形完整可见
+      // 可视高度：优先用 visualViewport.height（排除浏览器 UI 的真实可见区）
+      const vvh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+      const viewW = (window.visualViewport && window.visualViewport.width) || window.innerWidth;
+
+      // 额外安全空白：给浏览器底部栏/圆角/安全区留 120px（约 4.3 层瓦片）
+      const SAFETY_BOTTOM_PX = 120;
+
+      const availableH = Math.max(vvh - hudH - SAFETY_BOTTOM_PX, 220);
+      const availableW = Math.max(viewW - 24, 220);
+
+      // 取宽高中较小值，保证正方形完整可见；且不超过 728
       let size = Math.floor(Math.min(availableW, availableH));
-      // 上限：不要超过 728（和原始 canvas 尺寸一致）
       if (size > 728) size = 728;
 
-      // 设置到 CSS 变量，canvas 的 width/height 使用它
       const root = document.documentElement;
       root.style.setProperty("--game-size", size + "px");
       root.style.setProperty("--game-size-w", size + "px");
     }
 
-    // 先设置一次；如果是移动端再监听尺寸变化
     setGameSize();
     window.addEventListener("resize", setGameSize);
     window.addEventListener("orientationchange", () => {
-      // 方向切换后给浏览器一点时间再算
-      setTimeout(setGameSize, 150);
-      setTimeout(setGameSize, 450);
+      setTimeout(setGameSize, 100);
+      setTimeout(setGameSize, 300);
+      setTimeout(setGameSize, 700);
     });
     window.addEventListener("load", setGameSize);
+    // visualViewport 变化时（例如地址栏收起/展开，或弹出键盘后收起）
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", setGameSize);
+      window.visualViewport.addEventListener("scroll", setGameSize);
+    }
 
     if (!isMobile) return;
 
